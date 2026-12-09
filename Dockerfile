@@ -5,7 +5,7 @@
 # Node major follows .nvmrc (22).
 # Pin the multi-architecture OCI index digest so CI and deployments use the
 # same tested Node base on linux/amd64 and linux/arm64.
-ARG NODE_IMAGE=public.ecr.aws/docker/library/node:22-trixie-slim@sha256:be1e2a3dc2c4fd68cdfadad2a696a280e0d2749098bee509230174d72fb768c6
+ARG NODE_IMAGE=public.ecr.aws/docker/library/node:22-trixie-slim@sha256:f0960f8dc047f358e3fb428f36ccba21732194fa5f0cac849f401e63e62fb9e6
 ARG APP_RUNTIME_IMAGE=ubuntu:26.04@sha256:6a06111c3b0a8600feadb270aec771dc239bf407b25625f93f44ab00e11f4d3c
 ARG NPM_VERSION=11.21.2
 
