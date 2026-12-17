@@ -5,7 +5,7 @@
 # Node major follows .nvmrc (22).
 # Pin the multi-architecture OCI index digest so CI and deployments use the
 # same tested Node base on linux/amd64 and linux/arm64.
-ARG NODE_IMAGE=public.ecr.aws/docker/library/node:22-trixie-slim@sha256:f0960f8dc047f358e3fb428f36ccba21732194fa5f0cac849f401e63e62fb9e6
+ARG NODE_IMAGE=public.ecr.aws/docker/library/node:22.24.0-trixie-slim@sha256:8aab0e10f343ab58893adc2250a47ec2bd1d3bf0d255e2d971a3045abbaea4e1
 ARG APP_RUNTIME_IMAGE=ubuntu:26.04@sha256:6a06111c3b0a8600feadb270aec771dc239bf407b25625f93f44ab00e11f4d3c
 ARG NPM_VERSION=11.21.2
 
@@ -57,9 +57,11 @@ ENV NODE_ENV=production NEXT_TELEMETRY_DISABLED=1 PORT=3000 HOSTNAME=0.0.0.0 HOM
 # the Node executable from the build image; npm and its dependency tree stay
 # out of the shipped app and scheduler image.
 COPY --from=node-base /usr/local/bin/node /usr/local/bin/node
+# The Node launcher is the service process. Remove Ubuntu's unused supervisor.
 RUN apt-get update \
  && apt-get upgrade -y --no-install-recommends \
  && apt-get install -y --no-install-recommends ca-certificates libatomic1 libgcc-s1 libstdc++6 openssl \
+ && rm -f /usr/bin/pebble \
  && rm -rf /var/lib/apt/lists/* \
  && printf 'node:x:1000:1000:Node runtime:/home/node:/usr/sbin/nologin\n' >> /etc/passwd \
  && printf 'node:x:1000:\n' >> /etc/group \

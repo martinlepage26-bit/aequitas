@@ -135,6 +135,7 @@ jobs:
             test "$VERSION_ID" = 26.04
             test "$(id -u)" = 1000
             node --version | grep -E "^v22\."
+            test ! -e /usr/bin/pebble
             # npm/npx are build-only; the shipped runtime image must not carry them.
             for binary in npm npx; do
               if command -v "$binary" >/dev/null 2>&1; then
@@ -154,6 +155,7 @@ jobs:
           '
           docker build --file Dockerfile.evidence-parser --tag aequitas-ci-evidence-parser .
           docker run --rm --entrypoint /bin/sh aequitas-ci-evidence-parser -eu -c '
+            test ! -e /usr/bin/pebble
             for binary in pdfinfo pdftotext pdfimages pdftoppm tesseract; do command -v "$binary"; done
             for binary in npm npx; do
               if command -v "$binary" >/dev/null 2>&1; then
