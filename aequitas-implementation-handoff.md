@@ -65,7 +65,7 @@ Opinionated defaults. Substitute only with a logged decision.
 | ORM | Prisma | Typed schema, migrations Claude can generate reliably |
 | Auth | Passkeys/WebAuthn via SimpleWebAuthn + session cookies | Satisfies WCAG 3.3.8 (no cognitive-test login); strong identity binding for consent |
 | AI | Anthropic Claude API (`@anthropic-ai/sdk`), model ID pinned via env var | Structured Outputs for schema-valid drafts |
-| i18n | next-intl, locales `fr-CA` (default) and `en-CA` | Bill 96 parity; FR is default |
+| i18n | next-intl, locales `fr-CA` and `en-CA` | French and English parity, with English as the public workspace default |
 | Styling | Tailwind CSS + design tokens (Section 17) | Restraint is easier with a constrained token set |
 | File storage | S3-compatible bucket, Canada region (`ca-central-1` or Quebec region) | Law 25 data-residency posture |
 | Upload scanning | ClamAV sidecar (dev) / provider scanning (prod) | Evidence intake safety |
@@ -379,7 +379,7 @@ Every case workspace header renders, for the current viewer: **role**, **authori
 
 ## 12. Internationalization and French parity (Bill 96 posture)
 
-- `fr-CA` is the default locale; `en-CA` is co-equal. Locale negotiation respects user preference; every screen, email, PDF, and error message exists in both.
+- The public workspace defaults to `en-CA` and honors the browser's saved app language. `fr-CA` remains available throughout the workspace and remains the fallback for account and invitation API calls that omit a locale. Every screen, email, PDF, and error message exists in both languages.
 - All strings via next-intl message catalogs. A CI check fails the build if any key exists in one locale but not the other, and if any forbidden term ("decision/décision" for recommendations, "auto-approve", "score") appears in user-facing catalogs.
 - Maintain a terminology glossary (`src/i18n/glossary.ts`) as the single source for legally loaded terms:
 

@@ -1,7 +1,8 @@
+import { hasLocale } from "next-intl";
 import createMiddleware from "next-intl/middleware";
 import { randomBytes } from "node:crypto";
 import { NextRequest, NextResponse } from "next/server";
-import { routing } from "./i18n/routing";
+import { LOCALE_COOKIE_NAME, routing } from "./i18n/routing";
 
 /** Nonces and security headers cover dynamic pages and APIs; next-intl handles locale routes. */
 const localize = createMiddleware(routing);
@@ -14,7 +15,13 @@ export default function proxy(request: NextRequest) {
     return NextResponse.json({ message: "Malformed URL." }, { status: 400 });
   }
 
-  const locale = routing.locales.find(value => pathname === `/${value}` || pathname.startsWith(`/${value}/`)) ?? routing.defaultLocale;
+  const root = pathname === "/";
+  const localized = /^\/(?:fr-CA|en-CA|cases)(?:\/|$)/.test(pathname);
+  const savedLocale = request.cookies.get(LOCALE_COOKIE_NAME)?.value;
+  const pathLocale = routing.locales.find(value => pathname === `/${value}` || pathname.startsWith(`/${value}/`));
+  const locale = pathLocale ?? ((root || localized) && hasLocale(routing.locales, savedLocale)
+    ? savedLocale
+    : routing.defaultLocale);
   const nonce = randomBytes(16).toString("base64");
   const csp = [
     "default-src 'self'",
@@ -27,10 +34,14 @@ export default function proxy(request: NextRequest) {
   requestHeaders.set("x-aequitas-locale", locale);
   requestHeaders.set("x-nonce", nonce);
   requestHeaders.set("Content-Security-Policy", csp);
-  const localized = /^\/(?:fr-CA|en-CA|cases)(?:\/|$)/.test(pathname);
-  const response = localized
-    ? localize(new NextRequest(request, { headers: requestHeaders }))
-    : NextResponse.next({ request: { headers: requestHeaders } });
+  // Localized routes honor explicit URLs and choices saved by next-intl.
+  if (localized) requestHeaders.delete("accept-language");
+  // Rewrite the landing page so the public root continues to return 200.
+  const response = root
+    ? NextResponse.rewrite(new URL(`/${locale}${request.nextUrl.search}`, request.url), { request: { headers: requestHeaders } })
+    : localized
+      ? localize(new NextRequest(request, { headers: requestHeaders }))
+      : NextResponse.next({ request: { headers: requestHeaders } });
   response.headers.set("Content-Security-Policy", csp);
   response.headers.set("Cache-Control", "private, no-store");
   if (/^\/(?:fr-CA|en-CA)\/auth\/recover\//.test(pathname)) response.headers.set("Referrer-Policy", "no-referrer");

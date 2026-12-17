@@ -1,7 +1,8 @@
-import { routing } from "../i18n/routing";
+import { hasLocale } from "next-intl";
+import { DEFAULT_ACCOUNT_LOCALE, routing, type AppLocale } from "../i18n/routing";
 
-export function authLocale(value: unknown): "fr-CA" | "en-CA" {
-  return value === "en-CA" ? "en-CA" : routing.defaultLocale;
+export function authLocale(value: unknown, fallback: AppLocale = DEFAULT_ACCOUNT_LOCALE): AppLocale {
+  return hasLocale(routing.locales, value) ? value : fallback;
 }
 
 /** Return paths stay inside this locale's workspace; never accept an external redirect. */

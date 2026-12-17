@@ -14,6 +14,7 @@ export const tetradicSeedColors = {
 export const THEME_STORAGE_KEY = "aequitas-theme";
 
 export type ThemeMode = "light" | "dark";
+export const DEFAULT_THEME: ThemeMode = "light";
 
 export interface ModeTokens {
   bg: string;
@@ -123,7 +124,12 @@ export function isThemeMode(value: string | null): value is ThemeMode {
   return value === "light" || value === "dark";
 }
 
-export const THEME_BOOT_SCRIPT = `(function(){var themeKey=${JSON.stringify(THEME_STORAGE_KEY)};function systemTheme(){return window.matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";}function apply(){var stored=null;try{stored=localStorage.getItem(themeKey);}catch(e){}var theme=stored==="light"||stored==="dark"?stored:systemTheme();document.documentElement.setAttribute("data-theme",theme);}apply();window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change",apply);})();`;
+export const THEME_BOOT_SCRIPT = `(function(){
+  var stored = null;
+  try { stored = localStorage.getItem(${JSON.stringify(THEME_STORAGE_KEY)}); } catch (error) {}
+  var theme = stored === "light" || stored === "dark" ? stored : ${JSON.stringify(DEFAULT_THEME)};
+  document.documentElement.setAttribute("data-theme", theme);
+})();`;
 
 function channel(hex: string, index: number): number {
   const value = parseInt(hex.slice(1), 16);

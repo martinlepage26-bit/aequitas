@@ -61,7 +61,7 @@ export default function WorkbenchShell({
       <div className={styles.frame}>
         <div id="workbench-rail" className={open ? `${styles.rail} ${styles.railOpen}` : styles.rail}>
           <nav className={styles.nav} aria-label={tAuth("account")}>
-            <Link className={`${styles.navLink} ${styles.brand}`} href={home} aria-current={pathname === home ? "page" : undefined}>
+            <Link className={`${styles.navLink} ${styles.brand}`} href={home} aria-current={pathname === home || pathname === "/" ? "page" : undefined}>
               <Mark />
               <span className={styles.navLabel}><Wordmark>{tLanding("title")}</Wordmark></span>
             </Link>

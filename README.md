@@ -4,6 +4,8 @@ Aequitas is a bilingual dispute-resolution workspace with staff-led cases and an
 
 The case agent is off by default. Its current end-to-end proof uses synthetic cases and a stub model; live-provider quality and production operations remain unverified. It is not an adjudication engine and does not give legal advice.
 
+The public workspace opens in Canadian English and light mode by default. The workspace remembers the selected language within the browser session and stores the selected appearance in the browser.
+
 **Stack:** Next.js, TypeScript, React, Prisma/PostgreSQL, WebAuthn, Vitest, and Playwright.
 
 ## Workflow

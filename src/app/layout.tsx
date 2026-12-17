@@ -1,5 +1,7 @@
 import { Fraunces, Geist, Geist_Mono } from "next/font/google";
 import { headers } from "next/headers";
+import { hasLocale } from "next-intl";
+import { routing } from "../i18n/routing";
 import { THEME_BOOT_SCRIPT } from "../ui/workbenchTheme";
 import "./globals.css";
 
@@ -19,8 +21,13 @@ const fraunces = Fraunces({
   axes: ["SOFT", "WONK", "opsz"],
 });
 
+function documentLocale(headers: Headers) {
+  const locale = headers.get("x-aequitas-locale");
+  return hasLocale(routing.locales, locale) ? locale : routing.defaultLocale;
+}
+
 export async function generateMetadata() {
-  const locale = (await headers()).get("x-aequitas-locale");
+  const locale = documentLocale(await headers());
   return locale === "en-CA" ? {
     title: "Aequitas — resolution workspace",
     description: "A human-reviewable dispute-resolution workspace: proposals, consent, and legal research are tracked and attributed.",
@@ -32,7 +39,7 @@ export async function generateMetadata() {
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const headerList = await headers();
-  const locale = headerList.get("x-aequitas-locale") === "en-CA" ? "en-CA" : "fr-CA";
+  const locale = documentLocale(headerList);
   const nonce = headerList.get("x-nonce") ?? undefined;
   return (
     <html lang={locale} className={`${geistSans.variable} ${geistMono.variable} ${fraunces.variable}`} suppressHydrationWarning>

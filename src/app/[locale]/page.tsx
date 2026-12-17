@@ -7,7 +7,7 @@ import styles from "./landing.module.css";
 
 /**
  * Public entry to the locale-aware workspace. The root route also resolves
- * here through next.config.mjs; case data stays behind the existing sign-in.
+ * here through the app proxy; case data stays behind the existing sign-in.
  */
 export default async function LandingPage({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;

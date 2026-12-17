@@ -3,6 +3,7 @@ import vm from "node:vm";
 import { describe, expect, it } from "vitest";
 import {
   THEME_BOOT_SCRIPT,
+  THEME_STORAGE_KEY,
   contrastRatio,
   roleColors,
   surfaces,
@@ -61,44 +62,25 @@ describe("workbench theme", () => {
     }
   });
 
-  it("applies a stored theme and follows the system scheme until one is chosen", () => {
-    const storage: Record<string, string> = {};
+  it.each([[null, "light"], ["nope", "light"], ["dark", "dark"], ["light", "light"]])(
+    "boots with stored theme %s as %s",
+    (stored, expected) => {
+      const attrs: Record<string, string> = {};
+      const context = vm.createContext({
+        localStorage: { getItem: (key: string) => key === THEME_STORAGE_KEY ? stored : null },
+        document: { documentElement: { setAttribute: (key: string, value: string) => { attrs[key] = value; } } },
+      });
+      vm.runInContext(THEME_BOOT_SCRIPT, context);
+      expect(attrs).toEqual({ "data-theme": expected });
+    },
+  );
+
+  it("boots in light mode when the browser blocks storage", () => {
     const attrs: Record<string, string> = {};
-    let dark = true;
-    const listeners: Array<() => void> = [];
     const context = vm.createContext({
-      localStorage: {
-        getItem: (key: string) => storage[key] ?? null,
-        setItem: (key: string, value: string) => { storage[key] = value; },
-      },
       document: { documentElement: { setAttribute: (key: string, value: string) => { attrs[key] = value; } } },
-      window: {
-        matchMedia: () => ({
-          get matches() { return dark; },
-          addEventListener: (_event: string, listener: () => void) => listeners.push(listener),
-        }),
-      },
     });
     vm.runInContext(THEME_BOOT_SCRIPT, context);
-    expect(attrs["data-theme"]).toBe("dark");
-    expect(attrs["data-palette"]).toBeUndefined();
-
-    dark = false;
-    listeners[0]?.();
-    expect(attrs["data-theme"]).toBe("light");
-
-    storage["aequitas-theme"] = "dark";
-    dark = false;
-    listeners[0]?.();
-    expect(attrs["data-theme"]).toBe("dark");
-
-    storage["aequitas-theme"] = "nope";
-    dark = true;
-    listeners[0]?.();
-    expect(attrs["data-theme"]).toBe("dark");
-
-    storage["aequitas-theme"] = "light";
-    listeners[0]?.();
-    expect(attrs["data-theme"]).toBe("light");
+    expect(attrs).toEqual({ "data-theme": "light" });
   });
 });

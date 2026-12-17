@@ -3,7 +3,7 @@ import { requireSession } from "../../../../lib/session";
 import { invitePath } from "../../../../lib/invite";
 import { issueStoredInvite, revokeInvitation } from "../../../../lib/invitations";
 import { emailConfigured, sendInvitationEmail, deliverPendingNotifications, deliverPendingTokenEmails } from "../../../../lib/mail";
-import { routing } from "../../../../i18n/routing";
+import { DEFAULT_ACCOUNT_LOCALE, routing } from "../../../../i18n/routing";
 
 // ADMIN is never provisioned through an invite (no staff-access model yet).
 const INVITABLE_ROLES = ["COMPLAINANT", "RESPONDENT", "CASE_MANAGER"] as const;
@@ -25,7 +25,7 @@ export async function POST(request: Request) {
   const body = await request.json().catch(() => null);
   const { displayName, globalRole } = body ?? {};
   const email = typeof body?.email === "string" ? body.email.trim().toLowerCase() : "";
-  const locale = body?.locale ?? routing.defaultLocale;
+  const locale = body?.locale ?? DEFAULT_ACCOUNT_LOCALE;
   if (typeof email !== "string" || !email.includes("@")) {
     return Response.json({ message: "A valid email is required." }, { status: 400 });
   }
